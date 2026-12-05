@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  【背景 HTML 编写规范】（把整个文件发给 AI 时，请让它遵守以下规则）
+  1. 只能写成单个 HTML 文件，CSS 和 JS 都写在里面；外部库只能用 <script src="相对路径"> 引入本地文件，
+     或使用 CDN（需要联网）。
+  2. 不要使用 fetch / XMLHttpRequest 读取本地文件，不要使用 <script type="module">，
+     因为页面是 file:// 协议加载的，会被跨域拦截。
+  3. 必须铺满窗口：html、body 设置 margin:0; height:100%; overflow:hidden。
+  4. 窗口变化时要监听 resize 并重设 canvas 尺寸。
+  5. 背景是自动播放的动画，不需要鼠标交互（上面有编辑器遮挡，点击不到）。
+  6. 控制性能：粒子数量和帧率不要过高，避免影响打字流畅度。
+  7. 视频背景请使用 WebM(VP8/VP9)，H.264 的 mp4 可能无法播放。
+  8. 不要在页面里放音频（背景页没有声音，音乐由程序的"音乐"菜单播放）。
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #181818; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener('resize', resize);
+  resize();
+
+  // 示例：漂浮的粒子，替换成你自己的动画逻辑即可
+  const N = 80;
+  const ps = Array.from({length: N}, () => ({
+    x: Math.random() * c.width,
+    y: Math.random() * c.height,
+    r: Math.random() * 2 + 1,
+    vx: (Math.random() - 0.5) * 0.6,
+    vy: (Math.random() - 0.5) * 0.6
+  }));
+
+  function frame() {
+    ctx.fillStyle = '#181818';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(86,156,214,0.8)';
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = c.width;  if (p.x > c.width)  p.x = 0;
+      if (p.y < 0) p.y = c.height; if (p.y > c.height) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+</body>
+</html>
