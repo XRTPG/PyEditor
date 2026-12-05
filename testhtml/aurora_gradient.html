@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener('resize', resize);
+  resize();
+
+  // 极光：多层柔和光带缓慢漂移
+  const layers = [
+    { hue: 150, amp: 90, speed: 0.00022, yBase: 0.35, alpha: 0.55 },
+    { hue: 190, amp: 120, speed: 0.00017, yBase: 0.45, alpha: 0.45 },
+    { hue: 260, amp: 80, speed: 0.00013, yBase: 0.55, alpha: 0.35 },
+    { hue: 320, amp: 100, speed: 0.00019, yBase: 0.65, alpha: 0.30 }
+  ];
+
+  function frame(t) {
+    ctx.fillStyle = '#0b1026';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (const L of layers) {
+      const g = ctx.createLinearGradient(0, c.height * (L.yBase - 0.25), 0, c.height * (L.yBase + 0.25));
+      g.addColorStop(0, 'hsla(' + L.hue + ', 90%, 60%, 0)');
+      g.addColorStop(0.5, 'hsla(' + L.hue + ', 90%, 60%, ' + L.alpha + ')');
+      g.addColorStop(1, 'hsla(' + L.hue + ', 90%, 60%, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, c.height);
+      for (let x = 0; x <= c.width; x += 8) {
+        const y = c.height * L.yBase
+          + Math.sin(x * 0.004 + t * L.speed * 3) * L.amp
+          + Math.sin(x * 0.0015 - t * L.speed * 2) * L.amp * 0.6;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(c.width, c.height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

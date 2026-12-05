@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101418; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener('resize', resize);
+  resize();
+
+  // 线条波浪：多层霓虹正弦曲线缓慢流动
+  const lines = [];
+  const COLORS = ['#56c8d8', '#7aa2f7', '#bb9af7', '#f7768e', '#9ece6a'];
+  for (let i = 0; i < 5; i++) {
+    lines.push({
+      color: COLORS[i],
+      amp: 30 + i * 18,
+      freq: 0.004 - i * 0.0004,
+      speed: 0.0006 + i * 0.00012,
+      yOff: 0.3 + i * 0.1,
+      width: 1.5
+    });
+  }
+
+  // 缓慢上升的气泡粒子
+  const N = 30;
+  const bubbles = Array.from({length: N}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 3 + 1,
+    v: 0.0003 + Math.random() * 0.0006
+  }));
+
+  function frame(t) {
+    // 拖尾效果：半透明覆盖而不是全清
+    ctx.fillStyle = 'rgba(16,20,24,0.25)';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // 波浪线
+    for (const L of lines) {
+      ctx.strokeStyle = L.color;
+      ctx.lineWidth = L.width;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      for (let x = 0; x <= c.width; x += 6) {
+        const y = c.height * L.yOff
+          + Math.sin(x * L.freq + t * L.speed) * L.amp
+          + Math.sin(x * L.freq * 0.5 - t * L.speed * 0.7) * L.amp * 0.5;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 气泡
+    ctx.fillStyle = 'rgba(86,200,216,0.35)';
+    for (const b of bubbles) {
+      b.y -= b.v;
+      if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
+      ctx.beginPath();
+      ctx.arc(b.x * c.width, b.y * c.height, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
